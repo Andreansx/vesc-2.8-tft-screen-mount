@@ -17,12 +17,13 @@ jedna obejma na kierownicę Ø31 mm.
 | `stl/back.stl` | pokrywa: kołnierz, 4 słupki na płytkę PCB | zewnętrzną stroną do stołu, bez podpór |
 | `stl/saddle.stl`, `stl/cap.stl` | obejma | na boku (tak jak w STL), bez podpór |
 
-Wymiary: **106 × 61 × 29 mm** (72 mm z uszami śrub). PETG/ASA, min. 4 obrysy.
+Wymiary: **108 × 61 × 29 mm** (72 mm z uszami śrub). PETG/ASA, min. 4 obrysy.
 
 ## Materiały
 
 - 6× wkręt M3×12: pokrywa → korpus (poza linią uszczelki).
-- 4× wkręt M3×6 + podkładka M3 (Ø7): mocują TFT za krawędź płytki, obok niej.
+- 4× wkręt M3×6 + podkładka M3 **Ø7**: mocują TFT za krawędź płytki, obok niej.
+  Mniejsze podkładki za słabo trzymają brzeg TFT, większe nie mieszczą się przy ścianie.
 - 2× M3×8 z łbem stożkowym + 2 wtopki M3 (Ø4, dł. ≤6 mm): pokrywa → siodło.
 - 2× M4×16 + 2 nakrętki M4: zacisk obejmy.
 - Sznur silikonowy / gumowy **Ø2 mm**, ok. 32 cm (rowek 2,3 × 1,5 mm).

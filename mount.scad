@@ -74,7 +74,8 @@ ear_len    = 12;
 pilot_d    = 2.5;            // wkręt M3 w plastik
 clear_d    = 3.4;
 tft_scr_dx = 2.4;            // 4x M3x6 z podkładką, obok krawędzi płytki TFT
-tft_scr_y  = 21.5;
+tft_scr_y  = 21.8;           // 0,5 mm luzu podkładki do plastiku złącza 14 pin
+tft_scr_wall = 3.8;          // oś wkrętu TFT -> ściana: podkładka Ø7 (3,5) + 0,3 luzu
 boss_r     = 3.1;
 
 /* [Kable w dolnej ściance: x, średnica] */
@@ -103,7 +104,7 @@ split_gap    = 1.0;
 ear_h        = 9.5;
 
 // ---------- wartości pochodne ----------
-cav    = [tft_pcb.x + 2*(tft_scr_dx + boss_r), max(tft_pcb.y, tft_glass.y) + 2*fit];
+cav    = [tft_pcb.x + 2*(tft_scr_dx + tft_scr_wall), max(tft_pcb.y, tft_glass.y) + 2*fit];
 outer  = cav + [2*wall, 2*wall];
 D_tot  = D + back_t;
 z_pcb_front = bezel + glass_gap + tft_total_t - tft_pcb_t;
@@ -309,6 +310,13 @@ module dummy_board() {
     color("silver") translate([perf_x0 + 25, -perf.y/2 + 11.3, z_perf_back]) cylinder(d = 6.3, h = 7.7);
 }
 
+// podkładki Ø7 i łby wkrętów M3x6 trzymających TFT
+module dummy_screws() color("silver")
+    for (sx = [-1, 1], sy = [-1, 1]) translate([sx*tft_scr_x, sy*tft_scr_y, z_pcb_back + 0.01]) {
+        cylinder(d = 7, h = 0.5);
+        cylinder(d = 5.5, h = 3);
+    }
+
 module dummy_bar() {
     color("#555", 0.6) translate([0, 0, bar_z]) rotate([0, 90, 0]) cylinder(d = bar_d, h = 180, center = true);
 }
@@ -336,8 +344,8 @@ module wynik() {
     else if (part == "saddle") translate([0, 0, clamp_w/2]) saddle_local();
     else if (part == "cap") translate([0, 0, clamp_w/2]) cap_local();
     else if (part == "stack") { dummy_tft(); dummy_board(); }
-    else if (part == "check_front") intersection() { front_shell(); union() { dummy_tft(); dummy_board(); } }
-    else if (part == "check_back") intersection() { back_cover(); union() { dummy_tft(); dummy_board(); } }
+    else if (part == "check_front") intersection() { front_shell(); union() { dummy_tft(); dummy_board(); dummy_screws(); } }
+    else if (part == "check_back") intersection() { back_cover(); union() { dummy_tft(); dummy_board(); dummy_screws(); } }
     else if (part == "check_lid") intersection() { front_shell(); translate([0, 0, 0.01]) back_cover(); }
     else if (part == "check_board") intersection() {
         translate([perf_x0, -perf.y/2, z_perf]) cube([perf.x - 3, perf.y, perf_t]);
