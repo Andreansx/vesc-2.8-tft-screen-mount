@@ -1,63 +1,89 @@
-// Obudowa wyświetlacza TFT 2,8" (ILI9341 + XPT2046) + ESP32 DevKit
-// na kierownicę Kukirin G4 (Ø ~31 mm), jedna obejma.
+// Obudowa wyświetlacza TFT 2,8" (ILI9341 + XPT2046) + ESP32 DevKit 30 pin
+// na wspólnej płytce PCB (../SakuraVESC-pcb), na kierownicę Kukirin G4 (Ø ~31 mm).
 //
 // Układ współrzędnych obudowy:
 //   x = szerokość (ekran poziomo), y = wysokość (+y = góra), z = głębokość
 //   z = 0 to przednia ściana (twarz ekranu), +z w stronę kierownicy.
+//   Środek płytki TFT = (0, 0). Lewo/prawo jak dla patrzącego na ekran.
+//   Ten układ jest lewoskrętny, więc wynik jest odbijany raz, na końcu pliku:
+//   w STL i na podglądzie x ma przeciwny znak.
+//
+// Stos od przodu: ramka, pianka, TFT, płytka PCB, ESP32, pokrywa.
 //
 // Części (zmienna `part`):
-//   "assembly"  złożenie z makietami TFT, ESP32 i kierownicy
-//   "exploded"  widok rozstrzelony
-//   "front"     korpus z oknem (drukować twarzą do stołu, tak jak jest)
-//   "back"      pokrywa tylna (obrócona do druku: zewnętrzna strona na stole)
-//   "saddle"    dolna część obejmy, przykręcana do pokrywy (druk na boku)
-//   "cap"       górna część obejmy (druk na boku)
-//   "print"     wszystkie części ułożone do druku
+//   "assembly" / "exploded"  złożenie z makietami / widok rozstrzelony
+//   "front"   korpus (drukować twarzą do stołu)
+//   "back"    pokrywa (zewnętrzną stroną do stołu)
+//   "saddle", "cap"  obejma (druk na boku)
+//   "test"    niska ramka do przymiarki TFT (wydrukować najpierw)
+//   "print"   wszystkie części ułożone do druku
+//   "stack"   same makiety elektroniki
+//   "check_*" części wspólne brył (powinny być puste)
 
 part = "assembly";
 
 $fn = 72;
 
-/* [TFT 2,8" ILI9341] */
-tft_pcb      = [86, 50];   // płytka
-tft_pcb_t    = 1.6;
-tft_glass    = [69, 50];   // wyświetlacz (szkło + podświetlenie + dotyk)
-tft_glass_off = 6;         // od krawędzi płytki do "górnej" krawędzi wyświetlacza
-tft_glass_t  = 4.0;        // grubość wyświetlacza nad płytką (zmierzyć!)
-tft_active   = [57.6, 43.2]; // obszar aktywny 2,8" 4:3
-tft_active_off = [0, 0];   // przesunięcie obszaru aktywnego względem środka szkła
-window_margin = 0.8;       // okno większe od obszaru aktywnego (ramka nie dociska dotyku)
-tft_margin_right = true;   // 11 mm margines (złącze) po prawej; false = po lewej
+/* [TFT 2,8", zmierzone 2026-12-22] */
+tft_pcb       = [86, 50];
+tft_pcb_t     = 1.7;
+tft_glass     = [68.8, 51];  // szkło wyższe od płytki, przyjęte symetrycznie
+tft_glass_left = 7.2;        // lewa krawędź płytki (złącze SD) -> szkło; od prawej (14 pinów) 10
+tft_total_t   = 6.0;         // szkło + płytka
+tft_sd_h      = 3.0;         // 9 mm w miejscu slotu SD minus 6 mm
+// Okno: środek od lewej krawędzi płytki (złącze SD), 38,1 jak na rysunku MSP2807.
+// Mierzone od prawej krawędzi (14 pinów): 48,5 i 47,3, średnia 47,9; 86 - 47,9 = 38,1.
+win           = [60, 47];
+win_cx_left   = 38.1;
+tft_hdr_right = 2.27;        // rząd 14 pinów -> prawa krawędź płytki: 1 mm + pół plastiku 2,54
 
-/* [ESP32 DevKit] */
-esp_pcb      = [55, 28.5]; // DevKitC 38 pin ~54,4x27,9; DOIT 30 pin ~51,5x28,3
-esp_pcb_t    = 1.6;
-esp_lift     = 4;          // odstęp płytki ESP32 od pokrywy (podkładki)
-esp_wall_gap = 2.5;        // od lewej ścianki do krawędzi płytki ESP32 (strona USB)
-esp_usb_open = true;       // otwór na micro-USB w lewej ściance
+/* [Płytka PCB SakuraVESC i ESP32] */
+perf          = [66, 50];
+perf_t        = 1.6;
+perf_gap      = 5;           // tył płytki TFT -> płytka PCB
+perf_hdr_edge = 1.3;         // rząd 14 pinów -> prawa krawędź płytki PCB
+esp_pcb       = [51.5, 28.3]; // typowy DevKit 30 pin (NIEZMIERZONE)
+esp_pcb_t     = 1.6;
+esp_plastic   = 2.5;         // plastik goldpinów pod ESP32
+esp_comp_h    = 3.5;         // najwyższy element ESP32
+esp_cy        = 6.35;        // wolne miejsce na kable u dołu
+esp_left      = 0.4;         // lewa krawędź płytki PCB -> ESP32
 
 /* [Obudowa] */
-wall       = 2.2;
-bezel      = 2.0;          // grubość przedniej ścianki
-fit        = 0.3;          // luz płytki TFT na stronę
-back_space = 20;           // wolna głębokość za płytką TFT (ESP32 + kable)
-back_t     = 2.5;          // grubość pokrywy
-corner_r   = 3.5;
-edge_ch    = 1.0;          // fazka przedniej krawędzi
-skirt_h    = 6;            // kołnierz pokrywy wchodzący do korpusu
-skirt_t    = 1.8;
-skirt_fit  = 0.2;
-pillar     = 5;            // słupki dociskające rogi płytki TFT
-pillar_gap = 0.5;          // szczelina na piankę / podkładkę
-lid_screw_x = 30;          // 4 wkręty M3 (2 góra, 2 dół)
-lid_screw_d = 3.3;
-lid_pilot_d = 2.5;         // pod wkręt samogwintujący M3
+bezel      = 2.0;
+glass_gap  = 0.5;            // ściśnięta pianka / silikon między ramką a szkłem
+fit        = 0.3;
+wall       = 4.6;            // mieści rowek uszczelki
+D          = 26;             // głębokość korpusu
+back_t     = 3;
+corner_r   = 5;
+edge_ch    = 1.2;
+lip_h      = 3;              // kołnierz centrujący pokrywę
+lip_t      = 1.6;
+lip_fit    = 0.25;
 
-/* [Kable] */
-side_hole_d   = 6;         // lewa i prawa ścianka
-side_hole_y   = -12;
-bottom_hole_d = 8;         // dolna ścianka (główny przewód 8-pin)
-bottom_hole_x = 0;
+/* [Uszczelka: sznur gumowy / silikonowy Ø2] */
+seal_w     = 2.3;
+seal_d     = 1.5;            // sznur wystaje 0,5 mm = 25% ścisku
+
+/* [Śruby obudowy] */
+lid_x      = [-40, 0, 40];   // 6x M3x12 poza linią uszczelki
+ear_r      = 4;
+ear_out    = 1.8;            // oś śruby poza ścianą
+ear_len    = 12;
+pilot_d    = 2.5;            // wkręt M3 w plastik
+clear_d    = 3.4;
+tft_scr_dx = 2.4;            // 4x M3x6 z podkładką, obok krawędzi płytki TFT
+tft_scr_y  = 21.5;
+boss_r     = 3.1;
+
+/* [Kable w dolnej ściance: x, średnica] */
+// kolejno: buzzer, główny 8-żyłowy, manetka, obie klamki razem, przełącznik
+cables = [[-32, 5], [-12, 7], [10, 5], [20, 5], [30, 5]];
+
+/* [Słupki pokrywy na płytkę PCB] */
+post       = [4, 3.5];
+post_gap   = 0.7;            // pianka 1 mm
 
 /* [Obejma] */
 bar_d        = 31;
@@ -77,23 +103,24 @@ split_gap    = 1.0;
 ear_h        = 9.5;
 
 // ---------- wartości pochodne ----------
-cav    = tft_pcb + [2*fit, 2*fit];
+cav    = [tft_pcb.x + 2*(tft_scr_dx + boss_r), max(tft_pcb.y, tft_glass.y) + 2*fit];
 outer  = cav + [2*wall, 2*wall];
-z_pcb_front = bezel + tft_glass_t;
-z_pcb_back  = z_pcb_front + tft_pcb_t;
-D      = z_pcb_back + back_space;           // głębokość korpusu
 D_tot  = D + back_t;
-sx     = tft_margin_right ? 1 : -1;
-glass_cx  = sx * (-tft_pcb.x/2 + tft_glass_off + tft_glass.x/2);
-active_c  = [glass_cx + sx*tft_active_off.x, tft_active_off.y];
-win       = tft_active + [2*window_margin, 2*window_margin];
-cable_z   = (z_pcb_back + D - skirt_h) / 2;
-skirt_o   = cav - [2*skirt_fit, 2*skirt_fit];
-esp_x0    = -cav.x/2 + esp_wall_gap;        // lewa krawędź płytki ESP32
-esp_cx    = esp_x0 + esp_pcb.x/2;
-esp_pcb_z = D - esp_lift - esp_pcb_t;       // strona elementów (do TFT)
-usb_z     = esp_pcb_z - 1.6;
-usb_open  = [12, 8];
+z_pcb_front = bezel + glass_gap + tft_total_t - tft_pcb_t;
+z_pcb_back  = z_pcb_front + tft_pcb_t;
+z_perf      = z_pcb_back + perf_gap;
+z_perf_back = z_perf + perf_t;
+z_esp       = z_perf_back + esp_plastic;
+z_esp_top   = z_esp + esp_pcb_t + esp_comp_h;
+glass_cx  = -tft_pcb.x/2 + tft_glass_left + tft_glass.x/2;
+win_cx    = -tft_pcb.x/2 + win_cx_left;
+hdr_x     = tft_pcb.x/2 - tft_hdr_right;
+perf_x1   = hdr_x + perf_hdr_edge;
+perf_x0   = perf_x1 - perf.x;
+esp_cx    = perf_x0 + esp_left + esp_pcb.x/2;
+cable_z   = (z_perf_back + D - seal_d) / 2;
+ear_y     = outer.y/2 + ear_out;
+tft_scr_x = tft_pcb.x/2 + tft_scr_dx;
 r_bore    = (bar_d + bar_clear) / 2;
 r_out     = r_bore + clamp_wall;
 v_top     = r_bore + mount_gap;
@@ -103,8 +130,8 @@ ear_u     = u_bolt + 5;
 nut_v     = split_gap/2 + 4.5;
 bar_z     = D_tot + v_top;                  // oś kierownicy w układzie obudowy
 
-echo(str("Obudowa: ", outer.x, " x ", outer.y, " x ", D_tot, " mm, kierownica ",
-         bar_z, " mm za twarzą ekranu"));
+echo(str("Obudowa: ", outer.x, " x ", outer.y, " (z uszami ", 2*(ear_y + ear_r), ") x ", D_tot, " mm"));
+echo(str("Luz ESP32 - pokrywa: ", D - z_esp_top, " mm, kable: z = ", cable_z));
 
 // ---------- pomocnicze ----------
 module rrect(s, r) {
@@ -115,97 +142,88 @@ module rrect(s, r) {
 // ---------- korpus ----------
 module front_shell() {
     difference() {
-        hull() {
-            linear_extrude(0.01) rrect(outer - [2*edge_ch, 2*edge_ch], corner_r - edge_ch);
-            translate([0, 0, edge_ch]) linear_extrude(D - edge_ch) rrect(outer, corner_r);
-        }
-        // komora
-        translate([0, 0, bezel]) linear_extrude(D) rrect(cav, 0.5);
-        // okno z fazką 45°
-        translate([active_c.x, active_c.y, 0])
-            hull() {
-                translate([0, 0, bezel - 0.01]) linear_extrude(0.02 + 0.01) square(win, center = true);
-                translate([0, 0, -0.01]) linear_extrude(0.01) square(win + [2*bezel, 2*bezel], center = true);
+        union() {
+            difference() {
+                union() {
+                    hull() {
+                        linear_extrude(0.01) rrect(outer - [2*edge_ch, 2*edge_ch], corner_r - edge_ch);
+                        translate([0, 0, edge_ch]) linear_extrude(D - edge_ch) rrect(outer, corner_r);
+                    }
+                    // uszy śrub pokrywy, od spodu skos do druku bez podpór
+                    for (x = lid_x, s = [-1, 1]) hull() {
+                        translate([x, s*ear_y, D - ear_len]) cylinder(r = ear_r, h = ear_len);
+                        translate([x, s*(outer.y/2 - ear_r), D - ear_len - 6]) cylinder(r = ear_r, h = 1);
+                    }
+                }
+                translate([0, 0, bezel]) linear_extrude(D) rrect(cav, 1);
             }
-        // otwory na kable: boki
-        for (s = [-1, 1])
-            translate([s*outer.x/2, side_hole_y, cable_z])
-                rotate([0, 90, 0]) cylinder(d = side_hole_d, h = 4*wall, center = true);
-        // otwór na kable: dół
-        translate([bottom_hole_x, -outer.y/2, cable_z])
-            rotate([90, 0, 0]) cylinder(d = bottom_hole_d, h = 4*wall, center = true);
-        // micro-USB ESP32
-        if (esp_usb_open)
-            translate([-outer.x/2, 0, usb_z])
-                rotate([0, 90, 0]) linear_extrude(4*wall, center = true)
-                    rrect([usb_open.y, usb_open.x], 2);
-        // wkręty pokrywy
-        for (sxx = [-1, 1], sy = [-1, 1])
-            translate([sxx*lid_screw_x, sy*outer.y/2, D - skirt_h/2])
-                rotate([90, 0, 0]) cylinder(d = lid_screw_d, h = 4*wall, center = true);
+            tft_bosses();
+        }
+        // okno z fazką 45°
+        translate([win_cx, 0, 0]) hull() {
+            translate([0, 0, bezel]) linear_extrude(0.02) square(win, center = true);
+            translate([0, 0, -0.01]) linear_extrude(0.01) square(win + [2*bezel, 2*bezel], center = true);
+        }
+        // rowek uszczelki
+        translate([0, 0, D - seal_d]) linear_extrude(seal_d + 1) difference() {
+            rrect(cav + [wall + seal_w, wall + seal_w], 3.6);
+            rrect(cav + [wall - seal_w, wall - seal_w], 3.6 - seal_w);
+        }
+        for (x = lid_x, s = [-1, 1])
+            translate([x, s*ear_y, D - 10.5]) cylinder(d = pilot_d, h = 11);
+        for (sx = [-1, 1], sy = [-1, 1])
+            translate([sx*tft_scr_x, sy*tft_scr_y, bezel - 1]) cylinder(d = pilot_d, h = D);
+        for (c = cables)
+            translate([c[0], -outer.y/2, cable_z]) rotate([90, 0, 0])
+                cylinder(d = c[1], h = 3*wall, center = true);
+    }
+}
+
+// Narożniki: kolumna pod wkręt obok płytki TFT i półka pod róg płytki.
+module tft_bosses() {
+    y0 = tft_scr_y - boss_r;
+    x0 = tft_pcb.x/2 + fit;
+    for (sx = [-1, 1], sy = [-1, 1]) scale([sx, sy, 1]) {
+        translate([x0, y0, bezel - 0.01])
+            cube([cav.x/2 - x0 + 0.5, cav.y/2 - y0 + 0.5, z_pcb_back - 0.3 - bezel]);
+        translate([x0 - 4.5, y0 + 0.6, bezel - 0.01])
+            cube([5, cav.y/2 - y0, z_pcb_front - 0.1 - bezel]);
     }
 }
 
 // ---------- pokrywa tylna (w układzie obudowy) ----------
 module back_cover() {
-    pad_t = 5;
+    lo = cav - [2*lip_fit, 2*lip_fit];
     difference() {
         union() {
-            // płyta
-            translate([0, 0, D]) linear_extrude(back_t) rrect(outer, corner_r);
-            // kołnierz
-            translate([0, 0, D - skirt_h]) linear_extrude(skirt_h)
-                difference() {
-                    rrect(skirt_o, 0.4);
-                    rrect(skirt_o - [2*skirt_t, 2*skirt_t], 0.2);
+            translate([0, 0, D]) linear_extrude(back_t) {
+                rrect(outer, corner_r);
+                for (x = lid_x, s = [-1, 1]) hull() {
+                    translate([x, s*ear_y]) circle(ear_r);
+                    translate([x, s*(outer.y/2 - ear_r)]) circle(ear_r);
                 }
-            // nadlewy pod wkręty pokrywy
-            for (sxx = [-1, 1], sy = [-1, 1])
-                translate([sxx*lid_screw_x - 3.5, sy > 0 ? skirt_o.y/2 - pad_t : -skirt_o.y/2, D - skirt_h])
-                    cube([7, pad_t, skirt_h]);
-            // słupki dociskające rogi TFT
-            for (sxx = [-1, 1], sy = [-1, 1])
-                translate([sxx*(skirt_o.x/2 - pillar/2), sy*(skirt_o.y/2 - pillar/2), (z_pcb_back + pillar_gap + D)/2])
-                    cube([pillar, pillar, D - z_pcb_back - pillar_gap], center = true);
-            // ESP32: podkładki i narożne prowadnice
-            esp_holder();
-        }
-        // wcięcie w kołnierzu pod USB
-        if (esp_usb_open)
-            translate([-skirt_o.x/2, 0, D - skirt_h/2 - 0.01])
-                cube([4*skirt_t, usb_open.x, skirt_h + 0.04], center = true);
-        // otwory pilotowe wkrętów pokrywy
-        for (sxx = [-1, 1], sy = [-1, 1])
-            translate([sxx*lid_screw_x, sy*(skirt_o.y/2 + 0.01), D - skirt_h/2])
-                rotate([sy > 0 ? 90 : -90, 0, 0]) cylinder(d = lid_pilot_d, h = 6.5);
-        // śruby obejmy
-        for (sy = [-1, 1])
-            translate([0, sy*mount_screw_y, D - 1])
-                cylinder(d = mount_clear_d, h = back_t + 2);
-    }
-}
-
-module esp_holder() {
-    c   = 0.4;                 // luz płytki ESP32
-    pad = 4;
-    gt  = 1.2;                 // grubość prowadnicy
-    gl  = 6;                   // długość ramienia prowadnicy
-    gh  = esp_lift + esp_pcb_t + 1.5;
-    L   = esp_pcb.x/2 + c;
-    W   = esp_pcb.y/2 + c;
-    translate([esp_cx, 0, D - gh])
-        linear_extrude(gh + 0.01)
-            for (sxx = [-1, 1], sy = [-1, 1]) {
-                // wzdłuż długiego boku
-                translate([sxx > 0 ? L - gl : -L, sy > 0 ? W : -W - gt]) square([gl, gt]);
-                // na końcu od strony anteny (strona USB zostaje wolna)
-                if (sxx > 0) translate([L, sy > 0 ? W - gl + gt : -W - gt]) square([gt, gl]);
             }
-    // podkładki pod rogami płytki
-    translate([esp_cx, 0, D - esp_lift])
-        linear_extrude(esp_lift + 0.01)
-            for (sxx = [-1, 1], sy = [-1, 1])
-                translate([sxx*(esp_pcb.x/2 - pad/2), sy*(esp_pcb.y/2 - pad/2)]) square(pad, center = true);
+            translate([0, 0, D - lip_h]) linear_extrude(lip_h + 0.01) difference() {
+                rrect(lo, 0.8);
+                rrect(lo - [2*lip_t, 2*lip_t], 0.2);
+            }
+            // słupki dociskające rogi płytki PCB przez piankę
+            for (x = [perf_x0 + 0.5, perf_x1 - post.x - 0.5], s = [-1, 1])
+                translate([x, s > 0 ? perf.y/2 - 0.3 - post.y : -perf.y/2 + 0.3, z_perf_back + post_gap])
+                    cube([post.x, post.y, D - z_perf_back - post_gap + 0.01]);
+        }
+        for (x = lid_x, s = [-1, 1])
+            translate([x, s*ear_y, D - 1]) cylinder(d = clear_d, h = back_t + 2);
+        // kable przechodzą pod kołnierzem
+        for (c = cables)
+            translate([c[0], -cav.y/2, cable_z]) rotate([90, 0, 0])
+                cylinder(d = c[1] + 1, h = 8, center = true);
+        // śruby obejmy, łby stożkowe wpuszczone od środka
+        for (s = [-1, 1]) translate([0, s*mount_screw_y, D]) {
+            translate([0, 0, -1]) cylinder(d = mount_clear_d, h = back_t + 2);
+            translate([0, 0, -0.01]) cylinder(d1 = 6.6, d2 = mount_clear_d, h = 1.8);
+        }
+    }
 }
 
 // ---------- obejma (układ lokalny: oś kierownicy = x, obudowa w +v) ----------
@@ -272,16 +290,23 @@ module to_case() {
 // ---------- makiety ----------
 module dummy_tft() {
     color("darkred") translate([0, 0, z_pcb_front]) linear_extrude(tft_pcb_t) square(tft_pcb, center = true);
-    color("#222") translate([glass_cx, 0, bezel]) linear_extrude(tft_glass_t) square(tft_glass, center = true);
-    color("#2a6fd6") translate([active_c.x, active_c.y, bezel - 0.05]) linear_extrude(0.1) square(tft_active, center = true);
-    // złącze 14 pin z tyłu
-    color("#111") translate([sx*(tft_pcb.x/2 - 2.5), 0, z_pcb_back]) linear_extrude(8.5) square([2.5, 36], center = true);
+    color("#222") translate([glass_cx, 0, bezel + glass_gap]) linear_extrude(tft_total_t - tft_pcb_t) square(tft_glass, center = true);
+    color("#2a6fd6") translate([win_cx, 0, bezel + glass_gap - 0.05]) linear_extrude(0.1) square([59, 47], center = true);
+    // złącze 14 pin i slot SD (położenie slotu orientacyjne)
+    color("#111") translate([hdr_x, 0, z_pcb_back]) linear_extrude(2.5) square([2.5, 35.56], center = true);
+    color("gold") for (i = [0:13]) translate([hdr_x, (i - 6.5)*2.54, z_pcb_back]) linear_extrude(8.5) square(0.64, center = true);
+    color("silver") translate([-20, 0, z_pcb_back]) linear_extrude(tft_sd_h) square([28, 26], center = true);
 }
 
-module dummy_esp() {
-    color("#1a3a8a") translate([esp_cx, 0, esp_pcb_z]) linear_extrude(esp_pcb_t) square(esp_pcb, center = true);
-    color("silver") translate([esp_x0 + esp_pcb.x - 18/2 - 1, 0, esp_pcb_z - 3.2]) linear_extrude(3.2) square([18, 16], center = true);
-    color("silver") translate([esp_x0 + 2.5, 0, esp_pcb_z - 3]) linear_extrude(3) square([6, 8], center = true);
+module dummy_board() {
+    color("#2e7d4f") translate([perf_x0, -perf.y/2, z_perf]) cube([perf.x, perf.y, perf_t]);
+    color("#111") for (s = [-1, 1]) translate([esp_cx, esp_cy + s*12.7, z_perf_back]) linear_extrude(esp_plastic) square([38.1, 2.5], center = true);
+    color("#1a3a8a") translate([esp_cx, esp_cy, z_esp]) linear_extrude(esp_pcb_t) square(esp_pcb, center = true);
+    color("silver") translate([esp_cx + esp_pcb.x/2 - 13, esp_cy, z_esp + esp_pcb_t]) linear_extrude(3.2) square([25, 18], center = true);
+    color("silver") translate([esp_cx - esp_pcb.x/2 + 2.5, esp_cy, z_esp + esp_pcb_t]) linear_extrude(esp_comp_h) square([6, 8], center = true);
+    // najwyższe elementy PCB: zworka JP1 (8,6 mm) i kondensator C1 (Ø6,3 x 7,7 mm)
+    color("#111") translate([perf_x0 + 6.0, -perf.y/2 + 12.8, z_perf_back]) linear_extrude(8.6) square([2.5, 5], center = true);
+    color("silver") translate([perf_x0 + 25, -perf.y/2 + 11.3, z_perf_back]) cylinder(d = 6.3, h = 7.7);
 }
 
 module dummy_bar() {
@@ -291,23 +316,38 @@ module dummy_bar() {
 // ---------- wybór ----------
 module assembly(e = 0) {
     color("#3b3f45") front_shell();
-    color("#5c636b") translate([0, 0, 1.0*e]) back_cover();
-    translate([0, 0, 0.3*e]) { dummy_tft(); }
-    translate([0, 0, 1.0*e]) dummy_esp();
-    color("#7a828c") translate([0, 0, 1.6*e]) to_case() saddle_local();
-    color("#8d96a0") translate([0, 0, 2.4*e]) to_case() cap_local();
-    translate([0, 0, 2.0*e]) dummy_bar();
+    translate([0, 0, 1.0*e]) dummy_tft();
+    translate([0, 0, 1.6*e]) dummy_board();
+    color("#5c636b") translate([0, 0, 2.6*e]) back_cover();
+    color("#7a828c") translate([0, 0, 3.2*e]) to_case() saddle_local();
+    color("#8d96a0") translate([0, 0, 4.0*e]) to_case() cap_local();
+    translate([0, 0, 3.6*e]) dummy_bar();
 }
 
-if (part == "assembly") assembly(0);
-else if (part == "exploded") assembly(25);
-else if (part == "front") front_shell();
-else if (part == "back") rotate([180, 0, 0]) translate([0, 0, -D_tot]) back_cover();
-else if (part == "saddle") translate([0, 0, clamp_w/2]) saddle_local();
-else if (part == "cap") translate([0, 0, clamp_w/2]) cap_local();
-else if (part == "print") {
-    front_shell();
-    translate([0, outer.y + 8, 0]) rotate([180, 0, 0]) translate([0, 0, -D_tot]) back_cover();
-    translate([outer.x/2 + 40, 10, clamp_w/2]) saddle_local();
-    translate([outer.x/2 + 40, 60, clamp_w/2]) rotate([0, 0, 180]) cap_local();
+// Układ opisu (x w prawo dla patrzącego, z od patrzącego) jest lewoskrętny,
+// a STL prawoskrętny: odbicie daje bryłę zgodną z rzeczywistością.
+// Nie dodawać mirror() w pojedynczych modułach, bo odbicie weszłoby dwa razy.
+module wynik() {
+    if (part == "assembly") assembly(0);
+    else if (part == "exploded") assembly(25);
+    else if (part == "front") front_shell();
+    else if (part == "test") intersection() { front_shell(); translate([-100, -100, -1]) cube([200, 200, 1 + z_pcb_back]); }
+    else if (part == "back") rotate([180, 0, 0]) translate([0, 0, -D_tot]) back_cover();
+    else if (part == "saddle") translate([0, 0, clamp_w/2]) saddle_local();
+    else if (part == "cap") translate([0, 0, clamp_w/2]) cap_local();
+    else if (part == "stack") { dummy_tft(); dummy_board(); }
+    else if (part == "check_front") intersection() { front_shell(); union() { dummy_tft(); dummy_board(); } }
+    else if (part == "check_back") intersection() { back_cover(); union() { dummy_tft(); dummy_board(); } }
+    else if (part == "check_lid") intersection() { front_shell(); translate([0, 0, 0.01]) back_cover(); }
+    else if (part == "check_board") intersection() {
+        translate([perf_x0, -perf.y/2, z_perf]) cube([perf.x - 3, perf.y, perf_t]);
+        dummy_tft();
+    }
+    else if (part == "print") {
+        front_shell();
+        translate([0, 2*(ear_y + ear_r) + 6, 0]) rotate([180, 0, 0]) translate([0, 0, -D_tot]) back_cover();
+        translate([outer.x/2 + 40, 10, clamp_w/2]) saddle_local();
+        translate([outer.x/2 + 40, 60, clamp_w/2]) rotate([0, 0, 180]) cap_local();
+    }
 }
+mirror([1, 0, 0]) wynik();
